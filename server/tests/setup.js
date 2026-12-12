@@ -6,7 +6,7 @@ const { MongoMemoryServer } = require('mongodb-memory-server');
 
 // Set these BEFORE loading .env, so .env can't override them.
 process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test-secret';
+process.env.JWT_SECRET = 'test-only-jwt-secret-not-for-production';
 require('dotenv').config({ quiet: true });
 
 let mongo;
