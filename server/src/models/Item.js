@@ -48,6 +48,7 @@ const itemSchema = new mongoose.Schema(
     approvedClaim: { type: ObjectId, ref: 'Claim', default: null },
     returnedTo: {
       student: { type: ObjectId, ref: 'User' },
+      name: String,
       rollNumber: String,
       idChecked: Boolean,
       at: Date,

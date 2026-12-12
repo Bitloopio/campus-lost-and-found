@@ -232,6 +232,29 @@ describe('register and disposal', () => {
     expect(res.text).toMatch(/Collected by/);
   });
 
+  it('exports the returned item with name, roll number and ID-checked in the CSV', async () => {
+    const item = await logItem(collector.auth);
+    const c = await claim(student.auth, item._id);
+    await request(app).post(`/api/claims/${c.body.data._id}/approve`)
+      .set('Authorization', desk.auth).send({});
+    const done = await request(app).post(`/api/items/${item._id}/handover`)
+      .set('Authorization', desk.auth)
+      .send({ idChecked: true, rollNumber: student.user.rollNumber });
+    expect(done.status).toBe(200);
+
+    const res = await request(app).get('/api/items/export.csv').set('Authorization', desk.auth);
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/text\/csv/);
+    expect(res.text).toMatch(/Returned to \(name\)/);
+    expect(res.text).toMatch(/ID checked/);
+
+    const returnedRow = res.text.split(/\r?\n/).find((line) => line.includes(student.user.rollNumber));
+    expect(returnedRow).toBeDefined();
+    expect(returnedRow).toContain(student.user.name);
+    expect(returnedRow).toContain(student.user.rollNumber);
+    expect(returnedRow).toMatch(/,"yes",/);
+  });
+
   it('disposes only items unclaimed for 60+ days', async () => {
     const fresh = await logItem(collector.auth);
     const young = await request(app).post(`/api/items/${fresh._id}/dispose`).set('Authorization', desk.auth).send({});
